@@ -1,594 +1,491 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MISSION CONTROL</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --void:#05060a;
-  --panel:#0b0e15;
-  --panel-edge:#1b2230;
-  --cyan:#00E9FF;
-  --cyan-dim:#0b4a55;
-  --amber:#FFC700;
-  --red:#ff3b48;
-  --red-dim:#3a1015;
-  --ink:#c7d4dc;
-  --ink-dim:#5c6d78;
-  --mono:'JetBrains Mono', monospace;
-  --display:'Rajdhani',sans-serif;
-}
-*{box-sizing:border-box;}
-html,body{margin:0;padding:0;}
-body{
-  background:var(--void);
-  color:var(--ink);
-  font-family:var(--mono);
-  scroll-behavior:smooth;
-}
-#stars{position:fixed; inset:0; z-index:0; pointer-events:none;}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbital Watch</title>
 
-html{ scroll-snap-type:y proximity; }
-section.page{
-  scroll-snap-align:start;
-  min-height:100vh;
-  display:flex; flex-direction:column;
-  padding:60px 24px;
-  position:relative; z-index:1;
-  border-bottom:1px solid var(--panel-edge);
-}
-section.page .inner{ max-width:1180px; margin:0 auto; width:100%; flex:1; display:flex; flex-direction:column; }
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-.eyebrow{font-size:.68rem; letter-spacing:3px; color:var(--ink-dim); margin-bottom:10px;}
-.eyebrow b{color:var(--cyan);}
-h2.page-title{
-  font-family:var(--display); font-weight:700; letter-spacing:2px; font-size:1.7rem; margin:0 0 20px; color:#eaf9ff;
-}
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0d1117;
+      color: #c7d0d9;
+      line-height: 1.5;
+    }
 
-#hero{
-  align-items:center; justify-content:center; text-align:center; border-bottom:none;
-}
-#hero .eyebrow{letter-spacing:6px;}
-#hero h1{
-  font-family:var(--display); font-weight:700; letter-spacing:8px;
-  font-size:clamp(2.4rem, 8vw, 5.2rem); margin:0; color:#eaf9ff;
-  text-shadow:0 0 40px rgba(0,233,255,.3);
-}
-#hero .sub{margin-top:16px; font-size:.85rem; letter-spacing:3px; color:var(--ink-dim);}
-.status-cluster{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:36px;}
-.badge{display:flex; align-items:center; gap:7px; border:1px solid var(--panel-edge); padding:7px 12px; font-size:.64rem; letter-spacing:1.2px; border-radius:2px;}
-.dot{width:7px;height:7px;border-radius:50%; background:var(--cyan);}
-.dot.pulse{animation:pulse 1.6s ease-in-out infinite;}
-.dot.bad{background:var(--red);}
-@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
-.clockbadge{color:var(--amber);}
-.scroll-cue{
-  position:absolute; bottom:26px; left:50%; transform:translateX(-50%);
-  font-size:.62rem; letter-spacing:2px; color:var(--ink-dim);
-  display:flex; flex-direction:column; align-items:center; gap:8px;
-}
-.scroll-cue .arrow{width:1px; height:26px; background:linear-gradient(var(--cyan), transparent); animation:drop 1.8s ease-in-out infinite;}
-@keyframes drop{0%{opacity:0;}30%{opacity:1;}100%{opacity:0; transform:translateY(6px);}}
+    header {
+      padding: 28px;
+      border-bottom: 1px solid #232c38;
+    }
 
-.rd{border:1px solid var(--panel-edge); padding:10px 12px; border-radius:2px;}
-.rd .lbl{font-size:.6rem; letter-spacing:1.3px; color:var(--ink-dim); margin-bottom:5px;}
-.rd .val{font-size:1.3rem; color:var(--cyan); font-weight:600; font-variant-numeric:tabular-nums;}
-.rd .val small{font-size:.62rem; color:var(--ink-dim); font-weight:400;}
+    header h1 {
+      margin: 0 0 8px;
+      color: #f1f5f7;
+    }
 
-.loader{display:flex; align-items:center; gap:10px; color:var(--ink-dim); font-size:.74rem; padding:16px 0;}
-.radar{width:22px;height:22px;border-radius:50%; border:1px solid var(--cyan-dim); position:relative; flex-shrink:0;}
-.radar::after{content:''; position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 0deg, rgba(0,233,255,.6), transparent 70%); animation:spin 1.1s linear infinite;}
-@keyframes spin{to{transform:rotate(360deg);}}
-.err-line{color:var(--red); font-size:.72rem; padding:10px 0;}
+    header p {
+      margin: 0;
+      color: #66707c;
+    }
 
-#iss-readouts{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px;}
-#issMapFrame{
-  position:relative;
-  border:1px solid var(--panel-edge);
-  border-radius:2px;
-  overflow:hidden;
-  background:#020207 url('https://upload.wikimedia.org/wikipedia/commons/8/83/Equirectangular_projection_SW.jpg') center/cover no-repeat;
-  flex:1;
-  min-height:280px;
-}
-#issMapFrame::before{
-  content:'';
-  position:absolute; inset:0;
-  background:rgba(5,6,10,0.45);
-  z-index:0;
-  pointer-events:none;
-}
-#issMap{position:absolute; inset:0; width:100%; height:100%; display:block; z-index:1;}
+    nav {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
 
-.launch-list{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
-.launch-item{border:1px solid var(--panel-edge); border-radius:2px; padding:18px;}
-.launch-item .mission{font-family:var(--display); font-weight:600; font-size:1.1rem; color:#fff6d9; line-height:1.3;}
-.launch-item .meta{font-size:.68rem; color:var(--ink-dim); margin-top:8px;}
-.launch-item .countdown{margin-top:18px; font-size:1.35rem; color:var(--amber); font-weight:600; font-variant-numeric:tabular-nums;}
-.launch-item .countdown span{display:block; font-size:.58rem; color:var(--ink-dim); font-weight:400; letter-spacing:1px; margin-top:4px;}
+    nav a {
+      color: #66707c;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
 
-.crew-total{display:flex; align-items:baseline; gap:14px; margin-bottom:24px;}
-.crew-total .num{font-size:3.2rem; font-family:var(--display); font-weight:700; color:var(--cyan);}
-.crew-total .lbl{font-size:.68rem; color:var(--ink-dim); letter-spacing:1px;}
-.craft-columns{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:20px;}
-.craft-group h4{margin:0 0 10px; font-size:.72rem; letter-spacing:1.4px; color:var(--amber); font-family:var(--display); font-weight:600; border-bottom:1px dashed var(--panel-edge); padding-bottom:8px;}
-.crew-name{font-size:.76rem; color:var(--ink); padding:4px 0 4px 12px; position:relative;}
-.crew-name::before{content:'›'; position:absolute; left:0; color:var(--cyan-dim);}
+    nav a:hover {
+      background: #131a24;
+      color: #6fa8c4;
+    }
 
-.apod-layout{display:flex; gap:32px; flex:1; align-items:stretch;}
-.apod-img-wrap{flex:0 0 44%; border:1px solid var(--panel-edge); border-radius:2px; overflow:hidden; background:#000; min-height:280px;}
-.apod-img-wrap img{width:100%; height:100%; object-fit:cover; display:block;}
-.apod-text{flex:1; display:flex; flex-direction:column;}
-.apod-text .title{font-family:var(--display); font-weight:600; font-size:1.3rem; color:#eaf6ff; margin-bottom:12px;}
-.apod-text .cap{font-size:.78rem; line-height:1.7; color:var(--ink-dim); overflow-y:auto; padding-right:8px;}
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px;
+    }
 
-.apod-text .cap, #logBody{ scrollbar-width:thin; scrollbar-color:var(--cyan-dim) transparent; }
-.apod-text .cap::-webkit-scrollbar, #logBody::-webkit-scrollbar{width:5px;}
-.apod-text .cap::-webkit-scrollbar-thumb, #logBody::-webkit-scrollbar-thumb{background:var(--cyan-dim); border-radius:3px;}
+    section {
+      margin-bottom: 42px;
+    }
 
-.split-two{display:grid; grid-template-columns:1fr 1fr; gap:24px; flex:1;}
-.clock-card{border:1px solid var(--panel-edge); border-radius:2px; padding:26px;}
-.utc-big{font-size:2.6rem; color:var(--cyan); font-family:var(--display); font-weight:700; font-variant-numeric:tabular-nums;}
-.utc-sub{font-size:.64rem; color:var(--ink-dim); letter-spacing:1.5px; margin-top:6px;}
-.orbit-count{margin-top:18px; font-size:.72rem; color:var(--ink-dim); display:flex; justify-content:space-between; max-width:280px;}
-.orbit-count b{color:var(--amber); font-weight:600;}
-.log-card{border:1px solid var(--panel-edge); border-radius:2px; padding:20px; display:flex; flex-direction:column;}
-.log-card h3{margin:0 0 12px; font-size:.72rem; letter-spacing:1.4px; color:#ffd7da; font-family:var(--display);}
-#logBody{font-size:.7rem; line-height:1.7; overflow-y:auto; flex:1; max-height:320px;}
-.log-line{white-space:pre-wrap; word-break:break-word;}
-.log-line .t{color:var(--ink-dim); margin-right:8px;}
-.log-line.warn{color:var(--red);}
-.log-line.ok{color:var(--cyan);}
-.log-line.info{color:var(--ink);}
+    h2 {
+      margin-top: 0;
+      color: #e9eef2;
+    }
 
-footer.foot{
-  padding:26px 24px; text-align:center; font-size:.62rem; color:var(--ink-dim); letter-spacing:1.5px;
-  display:flex; flex-wrap:wrap; gap:16px; justify-content:center; position:relative; z-index:1;
-}
-.src-link{color:var(--ink-dim); text-decoration:none;}
-.src-link:hover{color:var(--cyan);}
+    .status {
+      color: #66707c;
+      font-size: 0.95rem;
+    }
 
-@media (max-width:900px){
-  #iss-readouts{grid-template-columns:repeat(2,1fr);}
-  .launch-list{grid-template-columns:1fr;}
-  .apod-layout{flex-direction:column;}
-  .apod-img-wrap{flex:0 0 220px;}
-  .split-two{grid-template-columns:1fr;}
-}
-@media (prefers-reduced-motion: reduce){
-  .dot.pulse, .radar::after, .scroll-cue .arrow{animation:none;}
-}
-</style>
+    .error {
+      color: #c9727a;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .card,
+    .map {
+      background: #131a24;
+      border: 1px solid #232c38;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .label {
+      color: #66707c;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .value {
+      margin-top: 6px;
+      font-family: "Courier New", monospace;
+      font-size: 1.25rem;
+      color: #6fa8c4;
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .launch-card,
+    .crew-card,
+    .apod-card {
+      background: #131a24;
+      border: 1px solid #232c38;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .launch-card strong,
+    .crew-card h3,
+    .apod-card h3 {
+      color: #e9eef2;
+      margin: 0 0 6px;
+    }
+
+    .launch-card p,
+    .crew-card ul,
+    .apod-card p {
+      margin: 4px 0;
+      color: #66707c;
+    }
+
+    ul {
+      padding-left: 18px;
+      margin-bottom: 0;
+    }
+
+    .map {
+      margin-top: 18px;
+      min-height: 240px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .map iframe {
+      width: 100%;
+      height: 260px;
+      border: 0;
+      display: block;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+
+    footer {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 28px 30px;
+      color: #454e59;
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: #454e59;
+      text-decoration: none;
+      margin-right: 12px;
+    }
+
+    footer a:hover {
+      color: #6fa8c4;
+    }
+
+    @media (max-width: 700px) {
+      header,
+      main,
+      footer {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+    }
+  </style>
 </head>
+
 <body>
+  <header>
+    <h1>Orbital Watch</h1>
+    <p>A simple dashboard for ISS data, launches, crew, and NASA images.</p>
 
-<canvas id="stars"></canvas>
+    <nav>
+      <a href="#iss">ISS</a>
+      <a href="#launches">Launches</a>
+      <a href="#crew">Crew</a>
+      <a href="#apod">Image Feed</a>
+    </nav>
+  </header>
 
-<section class="page" id="hero">
-<div class="eyebrow">SECTOR 7G <b>·</b> LIVE UPLINK</div>
-<h1>MISSION CONTROL</h1>
-<div class="sub"> SPACE OPERATIONS CENTER</div>
-<div class="status-cluster">
-<div class="badge"><span class="dot pulse" id="netDot"></span><span id="netText">LINK ESTABLISHING…</span></div>
-<div class="badge clockbadge" id="utcBadge">--:--:-- UTC</div>
-</div>
-<div class="scroll-cue"><span>SCROLL TO VIEW TELEMETRY</span><span class="arrow"></span></div>
-</section>
+  <main>
+    <section id="iss">
+      <h2>ISS Real-Time Track</h2>
+      <p id="issStatus" class="status">Loading ISS data...</p>
 
-<section class="page" id="iss-page">
-<div class="inner">
-<div class="eyebrow">01 <b>·</b> POSITION FEED</div>
-<h2 class="page-title">ISS Real-Time Track</h2>
-<div id="issLoader" class="loader"><div class="radar"></div>ACQUIRING TELEMETRY LOCK…</div>
-<div id="issContent" style="display:none; flex:1; flex-direction:column;">
-<div id="iss-readouts">
-<div class="rd"><div class="lbl">LATITUDE</div><div class="val" id="issLat">--<small> °</small></div></div>
-<div class="rd"><div class="lbl">LONGITUDE</div><div class="val" id="issLon">--<small> °</small></div></div>
-<div class="rd"><div class="lbl">ALTITUDE</div><div class="val" id="issAlt">--<small> km</small></div></div>
-<div class="rd"><div class="lbl">VELOCITY</div><div class="val" id="issVel">--<small> km/h</small></div></div>
-</div>
-<div id="issMapFrame"><svg id="issMap" viewBox="0 0 360 180" preserveAspectRatio="none"></svg></div>
-</div>
-</div>
-</section>
+      <div class="grid">
+        <div class="card">
+          <div class="label">Latitude</div>
+          <div id="issLat" class="value">--</div>
+        </div>
 
-<section class="page" id="launch-page">
-<div class="inner">
-<div class="eyebrow">02 <b>·</b> MANIFEST</div>
-<h2 class="page-title">Upcoming Launch Windows</h2>
-<div id="launchBody"><div class="loader"><div class="radar"></div>QUERYING MANIFEST…</div></div>
-</div>
-</section>
+        <div class="card">
+          <div class="label">Longitude</div>
+          <div id="issLon" class="value">--</div>
+        </div>
 
-<section class="page" id="crew-page">
-<div class="inner">
-<div class="eyebrow">03 <b>·</b> ROSTER</div>
-<h2 class="page-title">Humans in Space</h2>
-<div id="crewBody"><div class="loader"><div class="radar"></div>CROSS-CHECKING ROSTER…</div></div>
-</div>
-</section>
+        <div class="card">
+          <div class="label">Altitude</div>
+          <div id="issAlt" class="value">--</div>
+        </div>
 
-<section class="page" id="apod-page">
-<div class="inner">
-<div class="eyebrow">04 <b>·</b> IMAGE ARCHIVE</div>
-<h2 class="page-title">Deep Field Image Feed</h2>
-<div id="apodBody" style="flex:1; display:flex;"><div class="loader"><div class="radar"></div>DOWNLINKING IMAGE…</div></div>
-</div>
-</section>
+        <div class="card">
+          <div class="label">Velocity</div>
+          <div id="issVel" class="value">--</div>
+        </div>
+      </div>
 
-<section class="page" id="log-page">
-<div class="inner">
-<div class="eyebrow">05 <b>·</b> BRIDGE STATUS</div>
-<h2 class="page-title">Mission Clock &amp; System Log</h2>
-<div class="split-two">
-<div class="clock-card">
-<div class="utc-sub">STATION TIME (UTC)</div>
-<div class="utc-big" id="utcBig">--:--:--</div>
-<div class="orbit-count"><span>ORBITS TODAY EST.</span><b id="orbitCount">--</b></div>
-<div class="orbit-count"><span>DAY OF MISSION YEAR</span><b id="dayOfYear">--</b></div>
-</div>
-<div class="log-card">
-<h3>SYSTEM LOG // TACTICAL FEED</h3>
-<div id="logBody"></div>
-</div>
-</div>
-</div>
-</section>
+      <div class="map">
+        <iframe
+          title="ISS Map"
+          src="https://wheretheiss.at/maps/viz">
+        </iframe>
+      </div>
+    </section>
 
-<footer class="foot">
-<a class="src-link" href="https://wheretheiss.at" target="_blank" rel="noopener">WHERETHEISS.AT</a>
-<a class="src-link" href="https://thespacedevs.com" target="_blank" rel="noopener">THE SPACE DEVS</a>
-<a class="src-link" href="http://open-notify.org" target="_blank" rel="noopener">OPEN NOTIFY</a>
-<a class="src-link" href="https://apod.nasa.gov" target="_blank" rel="noopener">NASA APOD</a>
-</footer>
+    <section id="launches">
+      <h2>Upcoming Launches</h2>
+      <p id="launchStatus" class="status">Loading launch data...</p>
+      <div id="launchList" class="stack"></div>
+    </section>
 
-<script>
-(function(){
-'use strict';
+    <section id="crew">
+      <h2>Humans in Space</h2>
+      <p id="crewStatus" class="status">Loading crew data...</p>
 
-var canvas = document.getElementById('stars');
-var ctx = canvas.getContext('2d');
-var stars = [];
-var dpr = Math.min(window.devicePixelRatio || 1, 2);
-function resizeCanvas(){
-  var h = Math.max(document.documentElement.scrollHeight, window.innerHeight);
-  canvas.width = window.innerWidth * dpr;
-  canvas.height = h * dpr;
-  canvas.style.width = window.innerWidth + 'px';
-  canvas.style.height = h + 'px';
-}
-function seedStars(){
-  var h = Math.max(document.documentElement.scrollHeight, window.innerHeight);
-  var count = Math.floor((window.innerWidth * h) / 4200);
-  stars = [];
-  for(var i=0;i<count;i++){
-    stars.push({ x: Math.random()*window.innerWidth, y: Math.random()*h, r: Math.random()*1.3+0.25,
-      base: Math.random()*0.5+0.35, phase: Math.random()*Math.PI*2, speed: Math.random()*0.015+0.004 });
-  }
-}
-var t0 = performance.now();
-function drawStars(now){
-  var dt = (now-t0)/1000;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,window.innerWidth, canvas.height/dpr);
-  for(var i=0;i<stars.length;i++){
-    var s = stars[i];
-    var tw = Math.max(0.05, Math.min(1, s.base + Math.sin(dt*s.speed*60+s.phase)*0.35));
-    ctx.beginPath(); ctx.fillStyle='rgba(210,235,245,'+tw.toFixed(3)+')'; ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
-  }
-  requestAnimationFrame(drawStars);
-}
-resizeCanvas(); seedStars(); requestAnimationFrame(drawStars);
-window.addEventListener('resize', function(){ resizeCanvas(); seedStars(); });
-setTimeout(function(){ resizeCanvas(); seedStars(); }, 600);
+      <div class="grid">
+        <div class="card">
+          <div class="label">People in Orbit</div>
+          <div id="crewNumber" class="value">--</div>
+        </div>
+      </div>
 
-var timers = [];
-function every(fn, ms){ var id = setInterval(fn, ms); timers.push(id); return id; }
-window.addEventListener('beforeunload', function(){ timers.forEach(clearInterval); });
+      <div id="crewGrid" class="grid"></div>
+    </section>
 
-var logBody = document.getElementById('logBody');
-var logCount = 0;
-function pad(n){ return n<10 ? '0'+n : ''+n; }
-function nowStamp(){ var d=new Date(); return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds()); }
-function log(msg, kind){
-  kind = kind || 'info';
-  var line = document.createElement('div');
-  line.className = 'log-line ' + kind;
-  line.innerHTML = '<span class="t">'+nowStamp()+'Z</span>'+msg;
-  logBody.appendChild(line);
-  logCount++;
-  if(logCount>120){ logBody.removeChild(logBody.firstChild); }
-  logBody.scrollTop = logBody.scrollHeight;
-}
+    <section id="apod">
+      <h2>NASA Image of the Day</h2>
+      <p id="apodStatus" class="status">Loading image...</p>
+      <div id="apodContent"></div>
+    </section>
+  </main>
 
-var netDot = document.getElementById('netDot');
-var netText = document.getElementById('netText');
-var linkFailures = 0;
-function reportLinkOk(){ linkFailures = Math.max(0, linkFailures-1); netDot.classList.remove('bad'); netText.textContent = 'LINK NOMINAL'; }
-function reportLinkFail(){ linkFailures++; if(linkFailures>=2){ netDot.classList.add('bad'); netText.textContent = 'LINK DEGRADED'; } }
+  <footer>
+    <a href="https://wheretheiss.at" target="_blank" rel="noopener">wheretheiss.at</a>
+    <a href="https://thespacedevs.com" target="_blank" rel="noopener">The Space Devs</a>
+    <a href="https://api.open-notify.org" target="_blank" rel="noopener">Open Notify</a>
+    <a href="https://apod.nasa.gov" target="_blank" rel="noopener">NASA APOD</a>
+  </footer>
 
-var utcBadge = document.getElementById('utcBadge');
-var utcBig = document.getElementById('utcBig');
-var dayOfYear = document.getElementById('dayOfYear');
-var orbitCount = document.getElementById('orbitCount');
-function tickClock(){
-  var d = new Date();
-  var s = pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds());
-  utcBadge.textContent = s + ' UTC'; utcBig.textContent = s;
-  var start = Date.UTC(d.getUTCFullYear(),0,0);
-  dayOfYear.textContent = Math.floor((d.getTime()-start)/86400000);
-  var secsToday = d.getUTCHours()*3600 + d.getUTCMinutes()*60 + d.getUTCSeconds();
-  orbitCount.textContent = (secsToday/5580).toFixed(1);
-}
-tickClock(); every(tickClock, 1000);
-log('BRIDGE ONLINE — INITIALIZING SUBSYSTEMS', 'ok');
+  <script>
+    const els = {
+      issStatus: document.getElementById("issStatus"),
+      issLat: document.getElementById("issLat"),
+      issLon: document.getElementById("issLon"),
+      issAlt: document.getElementById("issAlt"),
+      issVel: document.getElementById("issVel"),
 
-function cacheGet(key){
-  try{
-    var raw = sessionStorage.getItem(key);
-    if(!raw) return null;
-    return JSON.parse(raw);
-  }catch(e){ return null; }
-}
-function cacheSet(key, data){
-  try{ sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), data: data })); }catch(e){}
-}
+      launchStatus: document.getElementById("launchStatus"),
+      launchList: document.getElementById("launchList"),
 
-function fetchWithTimeout(url, ms){
-  ms = ms || 8000;
-  var ctrl = new AbortController();
-  var to = setTimeout(function(){ ctrl.abort(); }, ms);
-  return fetch(url, { signal: ctrl.signal }).finally(function(){ clearTimeout(to); });
-}
+      crewStatus: document.getElementById("crewStatus"),
+      crewNumber: document.getElementById("crewNumber"),
+      crewGrid: document.getElementById("crewGrid"),
 
-function loadResource(opts){
-  var cacheKey = 'orbcom_' + opts.name;
-  var cached = cacheGet(cacheKey);
-  var freshEnough = cached && (Date.now() - cached.t) < opts.maxAge;
+      apodStatus: document.getElementById("apodStatus"),
+      apodContent: document.getElementById("apodContent")
+    };
 
-  if(freshEnough){
-    opts.onSuccess(cached.data, true);
-    return;
-  }
-
-  var attempt = 0;
-  var maxRetries = opts.retries != null ? opts.retries : 2;
-  var baseDelay = opts.baseDelay || 3000;
-
-  function attemptFetch(){
-    opts.fetchFn()
-    .then(function(data){
-      reportLinkOk();
-      cacheSet(cacheKey, data);
-      opts.onSuccess(data, false);
-    })
-    .catch(function(err){
-      reportLinkFail();
-      var isRateLimited = /429/.test(err.message);
-      var isTimeout = err.name === 'AbortError' || /408/.test(err.message);
-      var reason = isRateLimited ? 'RATE LIMITED (429)' : isTimeout ? 'REQUEST TIMEOUT (408)' : err.message;
-
-      if(attempt < maxRetries){
-        attempt++;
-        var delay = baseDelay * Math.pow(2, attempt) + Math.random()*800;
-        log(opts.label.toUpperCase()+' — '+reason+' — RETRY '+attempt+'/'+maxRetries+' IN '+Math.round(delay/1000)+'s', 'warn');
-        setTimeout(attemptFetch, delay);
-      } else if(cached){
-        log(opts.label.toUpperCase()+' UNAVAILABLE — '+reason+'. SHOWING LAST CACHED COPY.', 'warn');
-        opts.onSuccess(cached.data, true);
-      } else {
-        log(opts.label.toUpperCase()+' UNAVAILABLE — '+reason+'.', 'warn');
-        opts.onFail(reason);
+    function formatTime(date) {
+      if (!date || Number.isNaN(date.getTime())) {
+        return "unknown";
       }
-    });
-  }
-  attemptFetch();
-}
 
-var issLoader = document.getElementById('issLoader');
-var issContent = document.getElementById('issContent');
-var issLat = document.getElementById('issLat');
-var issLon = document.getElementById('issLon');
-var issAlt = document.getElementById('issAlt');
-var issVel = document.getElementById('issVel');
-var issMap = document.getElementById('issMap');
-var issTrail = [];
-var issFirstLoad = true;
-var svgns = 'http://www.w3.org/2000/svg';
+      return date.toLocaleString([], {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
 
-(function buildMapChrome(){
-  var frag = document.createDocumentFragment();
-  for(var gx=0; gx<=360; gx+=30){
-    var l = document.createElementNS(svgns,'line');
-    l.setAttribute('x1',gx); l.setAttribute('x2',gx); l.setAttribute('y1',0); l.setAttribute('y2',180);
-    l.setAttribute('stroke', gx===180 ? 'rgba(0,233,255,0.25)' : 'rgba(0,233,255,0.08)'); l.setAttribute('stroke-width','0.5');
-    frag.appendChild(l);
-  }
-  for(var gy=0; gy<=180; gy+=22.5){
-    var l2 = document.createElementNS(svgns,'line');
-    l2.setAttribute('x1',0); l2.setAttribute('x2',360); l2.setAttribute('y1',gy); l2.setAttribute('y2',gy);
-    l2.setAttribute('stroke', Math.abs(gy-90)<1 ? 'rgba(0,233,255,0.25)' : 'rgba(0,233,255,0.08)'); l2.setAttribute('stroke-width','0.5');
-    frag.appendChild(l2);
-  }
-  issMap.appendChild(frag);
-})();
-var trailPath = document.createElementNS(svgns,'polyline');
-trailPath.setAttribute('fill','none'); trailPath.setAttribute('stroke','rgba(0,233,255,0.55)'); trailPath.setAttribute('stroke-width','1');
-issMap.appendChild(trailPath);
-var reticle = document.createElementNS(svgns,'g');
-reticle.innerHTML =
-  '<circle r="9" fill="none" stroke="#00E9FF" stroke-width="1" opacity="0.55"><animate attributeName="r" values="6;13;6" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.65;0.05;0.65" dur="2.4s" repeatCount="indefinite"/></circle>'+
-  '<circle r="3" fill="#00E9FF"/>'+
-  '<line x1="-14" y1="0" x2="-5" y2="0" stroke="#00E9FF" stroke-width="1"/>'+
-  '<line x1="5" y1="0" x2="14" y2="0" stroke="#00E9FF" stroke-width="1"/>'+
-  '<line x1="0" y1="-14" x2="0" y2="-5" stroke="#00E9FF" stroke-width="1"/>'+
-  '<line x1="0" y1="5" x2="0" y2="14" stroke="#00E9FF" stroke-width="1"/>';
-issMap.appendChild(reticle);
-function lonLatToXY(lon, lat){ return [(lon+180)/360*360, (90-lat)/180*180]; }
+    function fetchJson(url, timeout = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeout);
 
-function updateISS(){
-  loadResource({
-    name: 'iss', label: 'ISS TELEMETRY', retries: 2, baseDelay: 1500, maxAge: 3000,
-    fetchFn: function(){
-      return fetchWithTimeout('https://api.wheretheiss.at/v1/satellites/25544', 6000)
-        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
-    },
-    onSuccess: function(d){
-      issLoader.style.display='none'; issContent.style.display='flex';
-      issLat.innerHTML = d.latitude.toFixed(4)+'<small> °</small>';
-      issLon.innerHTML = d.longitude.toFixed(4)+'<small> °</small>';
-      issAlt.innerHTML = d.altitude.toFixed(1)+'<small> km</small>';
-      issVel.innerHTML = d.velocity.toFixed(0)+'<small> km/h</small>';
-      var xy = lonLatToXY(d.longitude, d.latitude);
-      reticle.setAttribute('transform','translate('+xy[0]+','+xy[1]+')');
-      issTrail.push(xy); if(issTrail.length>40) issTrail.shift();
-      trailPath.setAttribute('points', issTrail.map(function(p){return p[0]+','+p[1];}).join(' '));
-      if(issFirstLoad){ log('ISS DOWNLINK ACQUIRED — ORBITAL FIX LOCKED', 'ok'); issFirstLoad=false; }
-    },
-    onFail: function(){
-      if(issContent.style.display==='none'){
-        issLoader.innerHTML = '<span class="err-line">ISS LINK UNAVAILABLE — WILL RETRY NEXT POLL CYCLE.</span>';
+      return fetch(url, { signal: controller.signal })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
+
+          return response.json();
+        })
+        .finally(() => {
+          clearTimeout(timer);
+        });
+    }
+
+    async function updateISS() {
+      try {
+        const data = await fetchJson(
+          "https://api.wheretheiss.at/v1/satellites/25544",
+          6000
+        );
+
+        els.issLat.textContent = data.latitude.toFixed(4) + "°";
+        els.issLon.textContent = data.longitude.toFixed(4) + "°";
+        els.issAlt.textContent = data.altitude.toFixed(1) + " km";
+        els.issVel.textContent = data.velocity.toFixed(0) + " km/h";
+
+        els.issStatus.textContent = "ISS data updated " + formatTime(new Date());
+      } catch (error) {
+        els.issStatus.textContent = "ISS data failed: " + error.message;
       }
     }
-  });
-}
-updateISS();
-every(updateISS, 4000);
 
-var launchBody = document.getElementById('launchBody');
-function fmtDur(ms){
-  if(ms<=0) return 'LIFTOFF WINDOW OPEN';
-  var s = Math.floor(ms/1000);
-  var d = Math.floor(s/86400); s-=d*86400;
-  var h = Math.floor(s/3600); s-=h*3600;
-  var m = Math.floor(s/60); s-=m*60;
-  return d+'d '+pad(h)+'h '+pad(m)+'m '+pad(s)+'s';
-}
-var launchTargets = [];
-function renderLaunches(){
-  launchBody.innerHTML = '<div class="launch-list"></div>';
-  var list = launchBody.querySelector('.launch-list');
-  launchTargets.forEach(function(l){
-    var el = document.createElement('div');
-    el.className='launch-item';
-    el.innerHTML =
-      '<div class="mission">'+l.name+'</div>'+
-      '<div class="meta">'+l.rocket+' — '+l.provider+'</div>'+
-      '<div class="countdown" data-t="'+l.t+'">--<span>T-MINUS</span></div>';
-    list.appendChild(el);
-  });
-}
-function tickLaunches(){
-  launchBody.querySelectorAll('.countdown').forEach(function(el){
-    var t = parseInt(el.getAttribute('data-t'),10);
-    el.innerHTML = fmtDur(t-Date.now()) + '<span>T-MINUS</span>';
-  });
-}
-function loadLaunches(){
-  loadResource({
-    name: 'launches', label: 'LAUNCH MANIFEST', retries: 2, baseDelay: 4000, maxAge: 10*60*1000,
-    fetchFn: function(){
-      return fetchWithTimeout('https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=3&mode=list', 8000)
-        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
-    },
-    onSuccess: function(d, stale){
-      var results = (d.results||[]).map(function(l){
-        return {
-          name: l.name || 'UNNAMED MISSION',
-          rocket: (l.rocket && l.rocket.configuration && l.rocket.configuration.name) || 'UNKNOWN VEHICLE',
-          provider: (l.launch_service_provider && l.launch_service_provider.name) || 'UNKNOWN PROVIDER',
-          t: new Date(l.net).getTime()
-        };
-      });
-      if(results.length===0){ if(!launchTargets.length) throw new Error('empty manifest'); return; }
-      launchTargets = results;
-      renderLaunches(); tickLaunches();
-      if(!stale) log('LAUNCH MANIFEST SYNCED — '+launchTargets.length+' SCHEDULES LOADED', 'ok');
-    },
-    onFail: function(){
-      launchBody.innerHTML = '<div class="err-line">MANIFEST UNAVAILABLE RIGHT NOW (RATE LIMITED). TRYING AGAIN NEXT CYCLE.</div>';
+    async function updateLaunches() {
+      try {
+        const data = await fetchJson(
+          "https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=3&mode=list",
+          8000
+        );
+
+        const launches = Array.isArray(data.results)
+          ? data.results.slice(0, 3)
+          : [];
+
+        els.launchList.innerHTML = "";
+
+        if (!launches.length) {
+          els.launchStatus.textContent = "No launch data found.";
+          return;
+        }
+
+        launches.forEach(launch => {
+          const rocket =
+            launch.rocket && launch.rocket.configuration
+              ? launch.rocket.configuration.name
+              : "Unknown rocket";
+
+          const provider = launch.launch_service_provider
+            ? launch.launch_service_provider.name
+            : "Unknown provider";
+
+          const time = launch.net ? new Date(launch.net).getTime() : 0;
+
+          const card = document.createElement("div");
+          card.className = "launch-card";
+
+          const mission = document.createElement("strong");
+          mission.textContent = launch.name || "Unnamed mission";
+
+          const meta = document.createElement("p");
+          meta.textContent = rocket + " — " + provider;
+
+          const date = document.createElement("p");
+          date.textContent = time ? "Launch: " + formatTime(new Date(time)) : "Launch: unknown";
+
+          card.append(mission, meta, date);
+
+          els.launchList.appendChild(card);
+        });
+
+        els.launchStatus.textContent = "Launch list updated " + formatTime(new Date());
+      } catch (error) {
+        els.launchStatus.textContent = "Launch data failed: " + error.message;
+      }
     }
-  });
-}
-loadLaunches();
-every(loadLaunches, 10*60*1000);
-every(tickLaunches, 1000);
 
-var crewBody = document.getElementById('crewBody');
-var crewProxies = [
-  function(url){ return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url); },
-  function(url){ return 'https://corsproxy.io/?' + encodeURIComponent(url); }
-];
-var crewProxyIdx = 0;
-function fetchCrewOnce(){
-  var proxyUrl = crewProxies[crewProxyIdx % crewProxies.length]('http://api.open-notify.org/astros.json');
-  return fetchWithTimeout(proxyUrl, 9000).then(function(r){
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return r.json();
-  }).catch(function(err){ crewProxyIdx++; throw err; });
-}
-function loadCrew(){
-  loadResource({
-    name: 'crew', label: 'CREW ROSTER', retries: 2, baseDelay: 3000, maxAge: 15*60*1000,
-    fetchFn: fetchCrewOnce,
-    onSuccess: function(d, stale){
-      var groups = {};
-      (d.people||[]).forEach(function(p){ groups[p.craft] = groups[p.craft] || []; groups[p.craft].push(p.name); });
-      var html = '<div class="crew-total"><div class="num">'+(d.number||0)+'</div><div class="lbl">SOULS<br>IN ORBIT</div></div><div class="craft-columns">';
-      Object.keys(groups).sort().forEach(function(craft){
-        html += '<div class="craft-group"><h4>'+craft+' &middot; '+groups[craft].length+'</h4>';
-        groups[craft].forEach(function(n){ html += '<div class="crew-name">'+n+'</div>'; });
-        html += '</div>';
-      });
-      html += '</div>';
-      crewBody.innerHTML = html;
-      if(!stale) log('CREW ROSTER CROSS-CHECKED — '+(d.number||0)+' PERSONNEL CONFIRMED', 'ok');
-    },
-    onFail: function(reason){
-      crewBody.innerHTML = '<div class="err-line">ROSTER UNAVAILABLE — '+reason+'. WILL RETRY NEXT CYCLE.</div>';
+    async function updateCrew() {
+      try {
+        const data = await fetchJson(
+          "https://api.open-notify.org/astros.json",
+          9000
+        );
+
+        els.crewNumber.textContent = data.number || 0;
+
+        const groups = {};
+
+        (data.people || []).forEach(person => {
+          const craft = person.craft || "Unknown craft";
+
+          if (!groups[craft]) {
+            groups[craft] = [];
+          }
+
+          groups[craft].push(person.name || "Unknown astronaut");
+        });
+
+        els.crewGrid.innerHTML = "";
+
+        Object.keys(groups).sort().forEach(craft => {
+          const card = document.createElement("div");
+          card.className = "crew-card";
+
+          const title = document.createElement("h3");
+          title.textContent = craft + " (" + groups[craft].length + ")";
+
+          const list = document.createElement("ul");
+
+          groups[craft].forEach(name => {
+            const item = document.createElement("li");
+            item.textContent = name;
+            list.appendChild(item);
+          });
+
+          card.append(title, list);
+          els.crewGrid.appendChild(card);
+        });
+
+        els.crewStatus.textContent = "Crew list updated " + formatTime(new Date());
+      } catch (error) {
+        els.crewStatus.textContent = "Crew data failed: " + error.message;
+      }
     }
-  });
-}
-loadCrew();
-every(loadCrew, 15*60*1000);
 
-var apodBody = document.getElementById('apodBody');
-function loadApod(){
-  loadResource({
-    name: 'apod', label: 'IMAGE FEED', retries: 2, baseDelay: 5000, maxAge: 6*60*60*1000,
-    fetchFn: function(){
-      return fetchWithTimeout('https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY', 9000)
-        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
-    },
-    onSuccess: function(d, stale){
-      var isImg = d.media_type === 'image';
-      var mediaHtml = isImg
-        ? '<img src="'+(d.url)+'" alt="'+(d.title||'APOD')+'" loading="lazy">'
-        : '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--ink-dim);font-size:.7rem;text-align:center;padding:8px;">VIDEO FEED — NO STILL FRAME</div>';
-      apodBody.innerHTML =
-        '<div class="apod-layout"><div class="apod-img-wrap">'+mediaHtml+'</div>'+
-        '<div class="apod-text"><div class="title">'+(d.title||'UNTITLED FRAME')+'</div>'+
-        '<div class="cap">'+(d.explanation||'No caption transmitted.')+'</div></div></div>';
-      if(!stale) log('APOD IMAGE FEED SYNCED — "'+(d.title||'UNTITLED')+'"', 'ok');
-    },
-    onFail: function(reason){
-      apodBody.innerHTML = '<div class="err-line">IMAGE DOWNLINK FAILED — '+reason+'.</div>';
+    async function updateApod() {
+      try {
+        const data = await fetchJson(
+          "https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY",
+          9000
+        );
+
+        els.apodContent.innerHTML = "";
+
+        const title = document.createElement("h3");
+        title.textContent = data.title || "NASA Image of the Day";
+
+        els.apodContent.appendChild(title);
+
+        if (data.media_type === "image") {
+          const image = document.createElement("img");
+          image.src = data.url;
+          image.alt = data.title || "APOD image";
+          image.loading = "lazy";
+          els.apodContent.appendChild(image);
+        } else {
+          const note = document.createElement("p");
+          note.textContent = "This NASA image is not a still image.";
+          els.apodContent.appendChild(note);
+        }
+
+        const explanation = document.createElement("p");
+        explanation.textContent = data.explanation || "No explanation available.";
+        els.apodContent.appendChild(explanation);
+
+        els.apodStatus.textContent = "Image updated " + formatTime(new Date());
+      } catch (error) {
+        els.apodStatus.textContent = "Image data failed: " + error.message;
+      }
     }
-  });
-}
-loadApod();
-every(loadApod, 6*60*60*1000);
 
-var chatter = [
-  'RANGING CHECK COMPLETE — NOMINAL', 'S-BAND ANTENNA REALIGNED +0.4°', 'THERMAL SUBSYSTEM WITHIN TOLERANCE',
-  'GROUND STATION HANDOFF — GOLDSTONE', 'ATTITUDE CONTROL — MINOR DRIFT CORRECTED', 'SOLAR ARRAY OUTPUT STEADY'
-];
-every(function(){ log(chatter[Math.floor(Math.random()*chatter.length)], 'info'); }, 25000);
+    updateISS();
+    updateLaunches();
+    updateCrew();
+    updateApod();
 
-})();
-</script>
+    setInterval(updateISS, 4000);
+    setInterval(updateLaunches, 1060 * 1000);
+    setInterval(updateCrew, 1560 * 1000);
+    setInterval(updateApod, 60 * 60 * 1000);
+  </script>
 </body>
 </html>
